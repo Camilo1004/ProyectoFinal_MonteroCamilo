@@ -1,0 +1,75 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewModels.ReporteViewModel
+@{
+    ViewData["Title"] = "Reportes de matrícula";
+}
+<h1>Reportes de matrícula</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="periodoId" class="form-select" required>
+            <option value="">-- Seleccione un periodo --</option>
+            @foreach (var p in Model.Periodos)
+            {
+                <option value="@p.Value" selected="@(p.Value == Model.PeriodoId?.ToString())">@p.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="carreraId" class="form-select">
+            <option value="">Todas las carreras</option>
+            @foreach (var c in Model.Carreras)
+            {
+                <option value="@c.Value" selected="@(c.Value == Model.CarreraId?.ToString())">@c.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Generar reporte</button></div>
+    @if (Model.PeriodoId.HasValue)
+    {
+        <div class="col-auto">
+            <a asp-action="Excel" asp-route-periodoId="@Model.PeriodoId" asp-route-carreraId="@Model.CarreraId" class="btn btn-outline-success">Exportar a Excel</a>
+        </div>
+    }
+</form>
+
+@if (!Model.PeriodoId.HasValue)
+{
+    <p class="text-muted">Seleccione un periodo para generar el reporte.</p>
+}
+else
+{
+    <h5>@Model.PeriodoNombre: @Model.CarreraNombre</h5>
+    <div class="row g-3 my-2">
+        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Estudiantes matriculados</div><div class="fs-3">@Model.TotalEstudiantes</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Total de matrículas</div><div class="fs-3">@Model.TotalMatriculas</div></div></div></div>
+    </div>
+
+    <h5 class="mt-4">Cursos más solicitados</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Código</th><th>Curso</th><th>Matriculados</th><th>Cupo</th></tr></thead>
+        <tbody>
+            @foreach (var f in Model.MasSolicitados)
+            {
+                <tr><td>@f.Codigo</td><td>@f.Nombre</td><td>@f.Matriculados</td><td>@f.Cupo</td></tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.MasSolicitados.Any())
+    {
+        <p class="text-muted">No hay matrículas para este filtro.</p>
+    }
+
+    <h5 class="mt-4">Cursos sin cupo (todo el periodo)</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Código</th><th>Curso</th><th>Matriculados</th><th>Cupo</th></tr></thead>
+        <tbody>
+            @foreach (var f in Model.SinCupo)
+            {
+                <tr><td>@f.Codigo</td><td>@f.Nombre</td><td>@f.Matriculados</td><td>@f.Cupo</td></tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.SinCupo.Any())
+    {
+        <p class="text-muted">Ningún curso ha agotado sus cupos.</p>
+    }
+}
