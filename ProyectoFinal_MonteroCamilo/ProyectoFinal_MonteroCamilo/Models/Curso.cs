@@ -10,11 +10,8 @@ public class Curso
     [StringLength(500)] public string? Descripcion { get; set; }
     public bool Activo { get; set; } = true;
 
-    public int? DocenteId { get; set; }
-    public Docente? Docente { get; set; }
-
     public ICollection<CarreraCurso> PlanEstudios { get; set; } = new List<CarreraCurso>();
-    public ICollection<Matricula> Matriculas { get; set; } = new List<Matricula>();
+    public ICollection<OfertaCurso> Ofertas { get; set; } = new List<OfertaCurso>();
     public ICollection<Curso> Prerrequisitos { get; set; } = new List<Curso>();
     public ICollection<Curso> EsPrerrequisitoDe { get; set; } = new List<Curso>();
 }

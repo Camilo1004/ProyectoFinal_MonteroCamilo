@@ -1,0 +1,26 @@
+﻿@model ProyectoFinal_MonteroCamilo.Models.PeriodoMatricula
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label">Nombre (ej. 2026-C3)</label>
+    <input asp-for="Nombre" class="form-control" /><span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="InicioMatricula" class="form-label"></label>
+        <input asp-for="InicioMatricula" class="form-control" /><span asp-validation-for="InicioMatricula" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="CierreMatricula" class="form-label"></label>
+        <input asp-for="CierreMatricula" class="form-control" /><span asp-validation-for="CierreMatricula" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="InicioRetiro" class="form-label"></label>
+        <input asp-for="InicioRetiro" class="form-control" /><span asp-validation-for="InicioRetiro" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="CierreRetiro" class="form-label"></label>
+        <input asp-for="CierreRetiro" class="form-control" /><span asp-validation-for="CierreRetiro" class="text-danger"></span>
+    </div>
+</div>

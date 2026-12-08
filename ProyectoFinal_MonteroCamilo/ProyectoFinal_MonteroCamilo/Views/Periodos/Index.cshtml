@@ -1,0 +1,26 @@
+﻿@model IEnumerable<ProyectoFinal_MonteroCamilo.Models.PeriodoMatricula>
+@{
+    ViewData["Title"] = "Periodos de matrícula";
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+}
+<h1>Periodos de matrícula</h1>
+<partial name="_Mensajes" />
+<p><a asp-action="Create" class="btn btn-primary">Nuevo periodo</a></p>
+<table class="table table-striped align-middle">
+    <thead><tr><th>Periodo</th><th>Matrícula</th><th>Retiro</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Nombre</td>
+                <td>@p.InicioMatricula.ToString("dd/MM/yyyy") - @p.CierreMatricula.ToString("dd/MM/yyyy")</td>
+                <td>@p.InicioRetiro.ToString("dd/MM/yyyy") - @p.CierreRetiro.ToString("dd/MM/yyyy")</td>
+                <td>
+                    <span class="badge @(p.MatriculaAbierta(hoy) ? "bg-success" : "bg-secondary")">Matrícula @(p.MatriculaAbierta(hoy) ? "abierta" : "cerrada")</span>
+                    <span class="badge @(p.RetiroAbierto(hoy) ? "bg-success" : "bg-secondary")">Retiro @(p.RetiroAbierto(hoy) ? "abierto" : "cerrado")</span>
+                </td>
+                <td class="text-end"><a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Editar</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

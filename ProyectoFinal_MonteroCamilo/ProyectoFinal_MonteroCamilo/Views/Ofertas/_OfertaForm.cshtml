@@ -1,0 +1,41 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewModels.OfertaFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="PeriodoMatriculaId" class="form-label"></label>
+    <select asp-for="PeriodoMatriculaId" asp-items="Model.Periodos" class="form-select"><option value="">-- Seleccione --</option></select>
+    <span asp-validation-for="PeriodoMatriculaId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="CursoId" class="form-label"></label>
+    <select asp-for="CursoId" asp-items="Model.Cursos" class="form-select"><option value="">-- Seleccione --</option></select>
+    <span asp-validation-for="CursoId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DocenteId" class="form-label"></label>
+    <select asp-for="DocenteId" asp-items="Model.Docentes" class="form-select"><option value="">-- Seleccione --</option></select>
+    <span asp-validation-for="DocenteId" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Dia" class="form-label"></label>
+        <select asp-for="Dia" asp-items="Model.Dias" class="form-select"></select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="HoraInicio" class="form-label"></label>
+        <input asp-for="HoraInicio" class="form-control" /><span asp-validation-for="HoraInicio" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="HoraFin" class="form-label"></label>
+        <input asp-for="HoraFin" class="form-control" /><span asp-validation-for="HoraFin" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Aula" class="form-label"></label>
+        <input asp-for="Aula" class="form-control" /><span asp-validation-for="Aula" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="CupoMaximo" class="form-label"></label>
+        <input asp-for="CupoMaximo" class="form-control" /><span asp-validation-for="CupoMaximo" class="text-danger"></span>
+    </div>
+</div>

@@ -72,9 +72,11 @@ public class DocentesController : Controller
         var docente = await _db.Docentes.FindAsync(id);
         if (docente == null) return NotFound();
 
-        if (docente.Activo && await _db.Cursos.AnyAsync(c => c.DocenteId == id && c.Activo))
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        if (docente.Activo && await _db.OfertasCurso.AnyAsync(o =>
+                o.DocenteId == id && o.Activa && o.PeriodoMatricula!.CierreRetiro >= hoy))
         {
-            TempData["Error"] = "No se puede desactivar: el docente tiene cursos asignados.";
+            TempData["Error"] = "No se puede desactivar: el docente tiene cursos asignados en el periodo actual.";
             return RedirectToAction(nameof(Index));
         }
 

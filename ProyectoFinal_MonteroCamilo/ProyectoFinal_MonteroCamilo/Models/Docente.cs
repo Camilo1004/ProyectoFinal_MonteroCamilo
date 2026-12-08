@@ -9,5 +9,5 @@ public class Docente
     [StringLength(100)] public string? Especialidad { get; set; }
     public bool Activo { get; set; } = true;
 
-    public ICollection<Curso> Cursos { get; set; } = new List<Curso>();
+    public ICollection<OfertaCurso> Ofertas { get; set; } = new List<OfertaCurso>();
 }

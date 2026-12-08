@@ -308,9 +308,6 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("DocenteId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -320,8 +317,6 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
 
                     b.HasIndex("Codigo")
                         .IsUnique();
-
-                    b.HasIndex("DocenteId");
 
                     b.ToTable("Cursos");
                 });
@@ -412,26 +407,105 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CursoId")
-                        .HasColumnType("int");
-
                     b.Property<int>("EstudianteId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("FechaMatricula")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Periodo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("OfertaCursoId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CursoId");
+                    b.HasIndex("OfertaCursoId");
 
-                    b.HasIndex("EstudianteId");
+                    b.HasIndex("EstudianteId", "OfertaCursoId")
+                        .IsUnique();
 
                     b.ToTable("Matriculas");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.OfertaCurso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Aula")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("CupoMaximo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CursoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Dia")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DocenteId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("HoraFin")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("HoraInicio")
+                        .HasColumnType("time");
+
+                    b.Property<int>("PeriodoMatriculaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocenteId");
+
+                    b.HasIndex("PeriodoMatriculaId");
+
+                    b.HasIndex("CursoId", "PeriodoMatriculaId")
+                        .IsUnique();
+
+                    b.ToTable("OfertasCurso");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.PeriodoMatricula", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("CierreMatricula")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("CierreRetiro")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("InicioMatricula")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("InicioRetiro")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Periodos");
                 });
 
             modelBuilder.Entity("CursoPrerrequisito", b =>
@@ -519,15 +593,6 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
                     b.Navigation("Curso");
                 });
 
-            modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Curso", b =>
-                {
-                    b.HasOne("ProyectoFinal_MonteroCamilo.Models.Docente", "Docente")
-                        .WithMany("Cursos")
-                        .HasForeignKey("DocenteId");
-
-                    b.Navigation("Docente");
-                });
-
             modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Estudiante", b =>
                 {
                     b.HasOne("ProyectoFinal_MonteroCamilo.Models.Carrera", "Carrera")
@@ -547,21 +612,48 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
 
             modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Matricula", b =>
                 {
-                    b.HasOne("ProyectoFinal_MonteroCamilo.Models.Curso", "Curso")
-                        .WithMany("Matriculas")
-                        .HasForeignKey("CursoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("ProyectoFinal_MonteroCamilo.Models.Estudiante", "Estudiante")
                         .WithMany("Matriculas")
                         .HasForeignKey("EstudianteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Curso");
+                    b.HasOne("ProyectoFinal_MonteroCamilo.Models.OfertaCurso", "OfertaCurso")
+                        .WithMany("Matriculas")
+                        .HasForeignKey("OfertaCursoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Estudiante");
+
+                    b.Navigation("OfertaCurso");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.OfertaCurso", b =>
+                {
+                    b.HasOne("ProyectoFinal_MonteroCamilo.Models.Curso", "Curso")
+                        .WithMany("Ofertas")
+                        .HasForeignKey("CursoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProyectoFinal_MonteroCamilo.Models.Docente", "Docente")
+                        .WithMany("Ofertas")
+                        .HasForeignKey("DocenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProyectoFinal_MonteroCamilo.Models.PeriodoMatricula", "PeriodoMatricula")
+                        .WithMany("Ofertas")
+                        .HasForeignKey("PeriodoMatriculaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Curso");
+
+                    b.Navigation("Docente");
+
+                    b.Navigation("PeriodoMatricula");
                 });
 
             modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Carrera", b =>
@@ -573,19 +665,29 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
 
             modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Curso", b =>
                 {
-                    b.Navigation("Matriculas");
+                    b.Navigation("Ofertas");
 
                     b.Navigation("PlanEstudios");
                 });
 
             modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Docente", b =>
                 {
-                    b.Navigation("Cursos");
+                    b.Navigation("Ofertas");
                 });
 
             modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.Estudiante", b =>
                 {
                     b.Navigation("Matriculas");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.OfertaCurso", b =>
+                {
+                    b.Navigation("Matriculas");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_MonteroCamilo.Models.PeriodoMatricula", b =>
+                {
+                    b.Navigation("Ofertas");
                 });
 #pragma warning restore 612, 618
         }
