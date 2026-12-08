@@ -1,0 +1,49 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<ProyectoFinal_MonteroCamilo.Models.OfertaCurso>
+@{
+    ViewData["Title"] = "Cursos ofertados";
+    var periodos = ViewData["Periodos"] as List<SelectListItem> ?? new List<SelectListItem>();
+    var periodoSeleccionado = ViewData["periodoId"]?.ToString();
+}
+<h1>Cursos ofertados</h1>
+<partial name="_Mensajes" />
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="periodoId" class="form-select">
+            <option value="">Todos los periodos</option>
+            @foreach (var p in periodos)
+            {
+                <option value="@p.Value" selected="@(p.Value == periodoSeleccionado)">@p.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrar</button></div>
+    <div class="col-auto"><a asp-action="Create" class="btn btn-primary">Ofertar curso</a></div>
+</form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>Periodo</th><th>Curso</th><th>Docente</th><th>Horario</th><th>Aula</th><th>Cupos</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.PeriodoMatricula?.Nombre</td>
+                <td>@o.Curso?.Codigo - @o.Curso?.Nombre</td>
+                <td>@o.Docente?.Nombre</td>
+                <td>@o.Dia.Nombre() @o.HoraInicio.ToString("HH:mm") - @o.HoraFin.ToString("HH:mm")</td>
+                <td>@o.Aula</td>
+                <td>@o.Matriculas.Count / @o.CupoMaximo</td>
+                <td>@(o.Activa ? "Activa" : "Inactiva")</td>
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <form asp-action="ToggleActiva" asp-route-id="@o.Id" method="post" class="d-inline">
+                        <button class="btn btn-sm @(o.Activa ? "btn-outline-danger" : "btn-outline-success")">@(o.Activa ? "Desactivar" : "Activar")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay cursos ofertados.</p>
+}

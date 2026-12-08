@@ -14,6 +14,8 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<Docente> Docentes => Set<Docente>();
     public DbSet<Estudiante> Estudiantes => Set<Estudiante>();
     public DbSet<CarreraCurso> CarreraCursos => Set<CarreraCurso>();
+    public DbSet<PeriodoMatricula> Periodos => Set<PeriodoMatricula>();
+    public DbSet<OfertaCurso> OfertasCurso => Set<OfertaCurso>();
     public DbSet<Matricula> Matriculas => Set<Matricula>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -24,6 +26,7 @@ public class ApplicationDbContext : IdentityDbContext
         b.Entity<Curso>().HasIndex(c => c.Codigo).IsUnique();
         b.Entity<Docente>().HasIndex(d => d.Correo).IsUnique();
         b.Entity<Estudiante>().HasIndex(e => e.Cedula).IsUnique();
+        b.Entity<PeriodoMatricula>().HasIndex(p => p.Nombre).IsUnique();
 
         b.Entity<CarreraCurso>().HasKey(x => new { x.CarreraId, x.CursoId });
 
@@ -43,12 +46,30 @@ public class ApplicationDbContext : IdentityDbContext
             .HasOne(e => e.Carrera).WithMany(c => c.Estudiantes)
             .HasForeignKey(e => e.CarreraId).OnDelete(DeleteBehavior.Restrict);
 
+        // Ofertas: un curso se oferta una sola vez por periodo
+        b.Entity<OfertaCurso>().HasIndex(o => new { o.CursoId, o.PeriodoMatriculaId }).IsUnique();
+
+        b.Entity<OfertaCurso>()
+            .HasOne(o => o.Curso).WithMany(c => c.Ofertas)
+            .HasForeignKey(o => o.CursoId).OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<OfertaCurso>()
+            .HasOne(o => o.PeriodoMatricula).WithMany(p => p.Ofertas)
+            .HasForeignKey(o => o.PeriodoMatriculaId).OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<OfertaCurso>()
+            .HasOne(o => o.Docente).WithMany(d => d.Ofertas)
+            .HasForeignKey(o => o.DocenteId).OnDelete(DeleteBehavior.Restrict);
+
+        // Matrículas: un estudiante no repite la misma oferta
+        b.Entity<Matricula>().HasIndex(m => new { m.EstudianteId, m.OfertaCursoId }).IsUnique();
+
         b.Entity<Matricula>()
             .HasOne(m => m.Estudiante).WithMany(e => e.Matriculas)
             .HasForeignKey(m => m.EstudianteId).OnDelete(DeleteBehavior.Restrict);
 
         b.Entity<Matricula>()
-            .HasOne(m => m.Curso).WithMany(c => c.Matriculas)
-            .HasForeignKey(m => m.CursoId).OnDelete(DeleteBehavior.Restrict);
+            .HasOne(m => m.OfertaCurso).WithMany(o => o.Matriculas)
+            .HasForeignKey(m => m.OfertaCursoId).OnDelete(DeleteBehavior.Restrict);
     }
 }

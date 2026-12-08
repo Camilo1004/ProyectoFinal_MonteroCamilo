@@ -1,0 +1,13 @@
+﻿@model ProyectoFinal_MonteroCamilo.Models.PeriodoMatricula
+@{
+    ViewData["Title"] = "Nuevo periodo";
+}
+<h1>Nuevo periodo</h1>
+<form asp-action="Create" method="post" class="col-md-7">
+    <partial name="_PeriodoForm" model="Model" />
+    <button class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
