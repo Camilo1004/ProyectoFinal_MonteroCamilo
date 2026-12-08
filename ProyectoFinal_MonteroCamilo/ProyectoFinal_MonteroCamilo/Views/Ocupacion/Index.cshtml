@@ -1,0 +1,62 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewModels.OcupacionIndexViewModel
+@{
+    ViewData["Title"] = "Ocupación de cursos";
+}
+<h1>Ocupación de cursos</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="periodoId" class="form-select">
+            <option value="">Todos los periodos</option>
+            @foreach (var p in Model.Periodos)
+            {
+                <option value="@p.Value" selected="@(p.Value == Model.PeriodoId?.ToString())">@p.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="cursoId" class="form-select">
+            <option value="">Todos los cursos</option>
+            @foreach (var c in Model.Cursos)
+            {
+                <option value="@c.Value" selected="@(c.Value == Model.CursoId?.ToString())">@c.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="docenteId" class="form-select">
+            <option value="">Todos los docentes</option>
+            @foreach (var d in Model.Docentes)
+            {
+                <option value="@d.Value" selected="@(d.Value == Model.DocenteId?.ToString())">@d.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrar</button></div>
+    <div class="col-auto"><a asp-action="Index" class="btn btn-link">Limpiar</a></div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead><tr><th>Periodo</th><th>Curso</th><th>Docente</th><th>Horario</th><th>Cupos</th><th style="min-width:180px">Ocupación</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var i in Model.Items)
+        {
+            <tr>
+                <td>@i.Periodo</td>
+                <td>@i.Curso</td>
+                <td>@i.Docente</td>
+                <td>@i.Horario</td>
+                <td>@i.Matriculados / @i.Cupo</td>
+                <td>
+                    <div class="progress" role="progressbar" aria-label="Ocupación">
+                        <div class="progress-bar @(i.Porcentaje >= 100 ? "bg-danger" : i.Porcentaje >= 80 ? "bg-warning" : "")" style="width: @i.Porcentaje%">@i.Porcentaje%</div>
+                    </div>
+                </td>
+                <td class="text-end"><a asp-action="Detalle" asp-route-id="@i.OfertaId" class="btn btn-sm btn-outline-primary">Ver estudiantes</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">No hay cursos ofertados que coincidan con el filtro.</p>
+}

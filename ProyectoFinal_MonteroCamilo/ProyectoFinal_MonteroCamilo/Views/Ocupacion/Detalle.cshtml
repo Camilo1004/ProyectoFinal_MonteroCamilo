@@ -1,0 +1,29 @@
+﻿@model ProyectoFinal_MonteroCamilo.Models.OfertaCurso
+@{
+    ViewData["Title"] = "Estudiantes matriculados";
+    var pct = Model.CupoMaximo <= 0 ? 0 : Model.Matriculas.Count * 100 / Model.CupoMaximo;
+}
+<h1>@Model.Curso?.Codigo - @Model.Curso?.Nombre</h1>
+<p class="text-muted">
+    Periodo @Model.PeriodoMatricula?.Nombre. Docente: @Model.Docente?.Nombre.
+    Cupos usados: @Model.Matriculas.Count de @Model.CupoMaximo (@pct%). Disponibles: @(Model.CupoMaximo - Model.Matriculas.Count).
+</p>
+<table class="table table-striped align-middle">
+    <thead><tr><th>Estudiante</th><th>Cédula</th><th>Carrera</th><th>Fecha de matrícula</th></tr></thead>
+    <tbody>
+        @foreach (var m in Model.Matriculas.OrderBy(m => m.Estudiante!.NombreCompleto))
+        {
+            <tr>
+                <td>@m.Estudiante?.NombreCompleto</td>
+                <td>@m.Estudiante?.Cedula</td>
+                <td>@m.Estudiante?.Carrera?.Nombre</td>
+                <td>@m.FechaMatricula.ToString("dd/MM/yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Matriculas.Any())
+{
+    <p class="text-muted">Aún no hay estudiantes matriculados en este curso.</p>
+}
+<a asp-action="Index">Volver a ocupación</a>
