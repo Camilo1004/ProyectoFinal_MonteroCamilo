@@ -1,0 +1,84 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewModels.MatriculaIndexViewModel
+@{
+    ViewData["Title"] = "Matrícula de cursos";
+}
+<h1>Matrícula de cursos</h1>
+@Html.AntiForgeryToken()
+<div id="alerta" role="alert"></div>
+
+@if (Model.Periodo == null)
+{
+    <div class="alert alert-info">No hay un periodo de matrícula vigente en este momento.</div>
+}
+else
+{
+    <p>
+        Periodo <strong>@Model.Periodo.Nombre</strong>. Matrícula del
+        @Model.Periodo.InicioMatricula.ToString("dd/MM/yyyy") al @Model.Periodo.CierreMatricula.ToString("dd/MM/yyyy").
+        @if (!Model.MatriculaAbierta)
+        {
+            <span class="badge bg-secondary">Matrícula cerrada</span>
+        }
+    </p>
+    <p>Créditos matriculados: <strong id="creditos">@Model.CreditosMatriculados</strong> de @Model.MaxCreditos.</p>
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-4"><input name="q" value="@Model.Q" class="form-control" placeholder="Buscar por nombre o código" /></div>
+        <div class="col-md-3">
+            <select name="cuatrimestre" class="form-select">
+                <option value="">Todos los cuatrimestres</option>
+                @foreach (var c in Model.Cuatrimestres)
+                {
+                    <option value="@c" selected="@(c == Model.Cuatrimestre)">Cuatrimestre @c</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-outline-secondary">Filtrar</button></div>
+        <div class="col-auto"><a asp-action="Index" class="btn btn-link">Limpiar</a></div>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Código</th><th>Curso</th><th>Créd.</th><th>Cuatr.</th><th>Docente</th><th>Horario</th><th>Cupos</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var o in Model.Ofertas)
+            {
+                <tr>
+                    <td>@o.Codigo</td>
+                    <td>@o.Nombre</td>
+                    <td>@o.Creditos</td>
+                    <td>@o.Cuatrimestre</td>
+                    <td>@o.Docente</td>
+                    <td>@o.Horario</td>
+                    <td id="cupos-@o.OfertaId">@o.Cupos</td>
+                    <td class="text-end">
+                        <a asp-action="Detalle" asp-route-id="@o.OfertaId" class="btn btn-sm btn-outline-secondary">Detalle</a>
+                        @if (o.Matriculado)
+                        {
+                            <button class="btn btn-sm btn-success" disabled>Matriculado</button>
+                        }
+                        else if (!Model.MatriculaAbierta)
+                        {
+                            <button class="btn btn-sm btn-secondary" disabled>Cerrado</button>
+                        }
+                        else if (o.Cupos <= 0)
+                        {
+                            <button class="btn btn-sm btn-secondary" disabled>Sin cupo</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-primary btn-matricular" data-oferta="@o.OfertaId">Matricular</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.Ofertas.Any())
+    {
+        <p class="text-muted">No hay cursos ofertados que coincidan con su búsqueda.</p>
+    }
+}
+
+@section Scripts {
+    <partial name="_MatriculaScripts" />
+}

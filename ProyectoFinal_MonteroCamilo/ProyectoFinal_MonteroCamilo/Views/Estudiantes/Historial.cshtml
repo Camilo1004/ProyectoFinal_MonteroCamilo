@@ -1,0 +1,32 @@
+﻿@model List<ProyectoFinal_MonteroCamilo.Models.Matricula>
+@{
+    ViewData["Title"] = "Historial del estudiante";
+    var est = (ProyectoFinal_MonteroCamilo.Models.Estudiante)ViewData["Estudiante"]!;
+}
+<h1>Historial: @est.NombreCompleto</h1>
+<p class="text-muted">@est.Cedula - @est.Carrera?.Nombre</p>
+<partial name="_Mensajes" />
+<table class="table table-striped align-middle">
+    <thead><tr><th>Periodo</th><th>Curso</th><th>Créditos</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.OfertaCurso?.PeriodoMatricula?.Nombre</td>
+                <td>@m.OfertaCurso?.Curso?.Codigo - @m.OfertaCurso?.Curso?.Nombre</td>
+                <td>@m.OfertaCurso?.Curso?.Creditos</td>
+                <td>@(m.Aprobada ? "Aprobado" : "Pendiente")</td>
+                <td class="text-end">
+                    <form asp-action="ToggleAprobada" asp-route-matriculaId="@m.Id" method="post" class="d-inline">
+                        <button class="btn btn-sm @(m.Aprobada ? "btn-outline-warning" : "btn-outline-success")">@(m.Aprobada ? "Marcar pendiente" : "Marcar aprobado")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!Model.Any())
+{
+    <p class="text-muted">Este estudiante aún no tiene matrículas.</p>
+}
+<a asp-action="Index">Volver a estudiantes</a>
