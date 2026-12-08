@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ProyectoFinal_MonteroCamilo.Models.Carrera>
+﻿@model ProyectoFinal_MonteroCamilo.Helpers.PaginatedList<ProyectoFinal_MonteroCamilo.Models.Carrera>
 @{
     ViewData["Title"] = "Carreras";
 }
@@ -8,7 +8,7 @@
 <table class="table table-striped align-middle">
     <thead><tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Estudiantes</th><th>Estado</th><th></th></tr></thead>
     <tbody>
-        @foreach (var c in Model)
+        @foreach (var c in Model.Items)
         {
             <tr>
                 <td>@c.Codigo</td>
@@ -27,3 +27,4 @@
         }
     </tbody>
 </table>
+@await Component.InvokeAsync("Paginador", new { pagina = Model.PageIndex, totalPaginas = Model.TotalPages })

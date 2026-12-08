@@ -1,0 +1,9 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewComponents.MensajesViewModel
+@if (!string.IsNullOrEmpty(Model.Ok))
+{
+    <div class="alert alert-success">@Model.Ok</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}

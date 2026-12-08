@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoFinal_MonteroCamilo.Data;
 using ProyectoFinal_MonteroCamilo.Models;
 using ProyectoFinal_MonteroCamilo.ViewModels;
+using ProyectoFinal_MonteroCamilo.Services;
 
 namespace ProyectoFinal_MonteroCamilo.Controllers;
 
@@ -36,7 +37,7 @@ public class MatriculaController : Controller
 
     // ---------- HU-09: cursos disponibles ----------
 
-    public async Task<IActionResult> Index(string? q, int? cuatrimestre)
+    public async Task<IActionResult> Index(string? q, int? cuatrimestre, int? creditos)
     {
         var est = await EstudianteActual();
         if (est == null) return Forbid();
@@ -47,6 +48,7 @@ public class MatriculaController : Controller
             Periodo = periodo,
             Q = q,
             Cuatrimestre = cuatrimestre,
+            Creditos = creditos,
             MaxCreditos = MaxCreditos
         };
         if (periodo == null) return View(vm);
@@ -72,6 +74,9 @@ public class MatriculaController : Controller
             .Where(o => o.PeriodoMatriculaId == periodo.Id && o.Activa && o.Curso!.Activo)
             .ToListAsync();
 
+        vm.OpcionesCreditos = ofertas.Where(o => plan.ContainsKey(o.CursoId))
+    .Select(o => o.Curso!.Creditos).Distinct().OrderBy(c => c).ToList();
+
         vm.Cuatrimestres = plan.Values.Distinct().OrderBy(c => c).ToList();
         vm.Ofertas = ofertas
             .Where(o => plan.ContainsKey(o.CursoId))
@@ -93,6 +98,7 @@ public class MatriculaController : Controller
                 || i.Nombre.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || i.Codigo.Contains(q, StringComparison.OrdinalIgnoreCase))
             .Where(i => !cuatrimestre.HasValue || i.Cuatrimestre == cuatrimestre)
+            .Where(i => !creditos.HasValue || i.Creditos == creditos)
             .OrderBy(i => i.Cuatrimestre).ThenBy(i => i.Codigo)
             .ToList();
 
@@ -259,5 +265,31 @@ public class MatriculaController : Controller
             .SumAsync(x => x.OfertaCurso!.Curso!.Creditos);
 
         return Json(new { ok = true, mensaje = $"Se retiró {nombre}. El cupo fue liberado.", creditos });
+    }
+
+    public async Task<IActionResult> Comprobante()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var est = await _db.Estudiantes.Include(e => e.Carrera)
+            .FirstOrDefaultAsync(e => e.UserId == userId && e.Activo);
+        if (est == null) return Forbid();
+
+        var periodo = await PeriodoVigente();
+        if (periodo == null) return NotFound();
+
+        var matriculas = await _db.Matriculas
+            .Include(m => m.OfertaCurso).ThenInclude(o => o!.Curso)
+            .Where(m => m.EstudianteId == est.Id && m.OfertaCurso!.PeriodoMatriculaId == periodo.Id)
+            .OrderBy(m => m.OfertaCurso!.Curso!.Codigo)
+            .ToListAsync();
+
+        if (matriculas.Count == 0)
+        {
+            TempData["Error"] = "Aún no tiene cursos matriculados para generar el comprobante.";
+            return RedirectToAction(nameof(MisCursos));
+        }
+
+        var pdf = ComprobantePdf.Generar(est, periodo, matriculas);
+        return File(pdf, "application/pdf", $"Comprobante_{periodo.Nombre}.pdf");
     }
 }

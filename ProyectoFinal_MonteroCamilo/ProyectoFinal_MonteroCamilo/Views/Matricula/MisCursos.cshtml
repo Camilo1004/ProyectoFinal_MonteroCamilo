@@ -20,7 +20,7 @@ else
             <span class="badge bg-secondary">Retiro cerrado</span>
         }
     </p>
-    <p>Total de créditos matriculados: <strong id="creditos">@Model.TotalCreditos</strong></p>
+    @await Component.InvokeAsync("BarraCreditos", new { creditos = Model.TotalCreditos, maximo = Model.MaxCreditos })
 
     <table class="table table-striped align-middle">
         <thead><tr><th>Código</th><th>Curso</th><th>Créd.</th><th>Docente</th><th>Horario</th><th>Aula</th><th></th></tr></thead>
@@ -43,6 +43,7 @@ else
                         else
                         {
                             <button class="btn btn-sm btn-outline-danger btn-retirar" data-matricula="@m.Id" disabled="@(!Model.RetiroAbierto)">Retirar</button>
+                            <p><a asp-action="Comprobante" class="btn btn-outline-primary">Descargar comprobante (PDF)</a></p>
                         }
                     </td>
                 </tr>
@@ -77,6 +78,7 @@ else
                     if (data.ok) {
                         document.getElementById('fila-' + btn.dataset.matricula).remove();
                         document.getElementById('creditos').textContent = data.creditos;
+                        if (window.actualizarBarra) actualizarBarra(data.creditos);
                         if (document.querySelectorAll('tbody tr').length === 0)
                             document.getElementById('vacio').classList.remove('d-none');
                     } else {
