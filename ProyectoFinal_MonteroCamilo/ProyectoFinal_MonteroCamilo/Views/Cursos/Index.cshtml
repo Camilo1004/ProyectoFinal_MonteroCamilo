@@ -1,18 +1,29 @@
-﻿@model IEnumerable<ProyectoFinal_MonteroCamilo.Models.Curso>
+﻿@model ProyectoFinal_MonteroCamilo.Helpers.PaginatedList<ProyectoFinal_MonteroCamilo.Models.Curso>
 @{
     ViewData["Title"] = "Cursos";
+    var creditosSel = ViewData["creditos"] as int?;
 }
 <h1>Cursos</h1>
 <partial name="_Mensajes" />
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-4"><input name="q" value="@ViewData["q"]" class="form-control" placeholder="Buscar por código o nombre" /></div>
-    <div class="col-auto"><button class="btn btn-outline-secondary">Buscar</button></div>
-    <div class="col-auto"><a asp-action="Create" class="btn btn-primary">Nuevo curso</a></div>
+    <div class="col-md-2">
+        <select name="creditos" class="form-select">
+            <option value="">Todos los créditos</option>
+            @for (var c = 1; c <= 8; c++)
+            {
+                <option value="@c" selected="@(creditosSel == c)">@c créditos</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrar</button></div>
+    <div class="col-auto"><a asp-action="Index" class="btn btn-link">Limpiar</a></div>
+    <div class="col-auto ms-auto"><a asp-action="Create" class="btn btn-primary">Nuevo curso</a></div>
 </form>
 <table class="table table-striped align-middle">
     <thead><tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Prerrequisitos</th><th>Estado</th><th></th></tr></thead>
     <tbody>
-        @foreach (var c in Model)
+        @foreach (var c in Model.Items)
         {
             <tr>
                 <td>@c.Codigo</td>
@@ -30,3 +41,9 @@
         }
     </tbody>
 </table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">No se encontraron cursos.</p>
+}
+<p class="text-muted small">@Model.TotalCount cursos en total</p>
+@await Component.InvokeAsync("Paginador", new { pagina = Model.PageIndex, totalPaginas = Model.TotalPages })

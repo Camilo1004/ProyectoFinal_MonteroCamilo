@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoFinal_MonteroCamilo.Data;
 using ProyectoFinal_MonteroCamilo.Models;
 using ProyectoFinal_MonteroCamilo.ViewModels;
+using ProyectoFinal_MonteroCamilo.Helpers;
 
 namespace ProyectoFinal_MonteroCamilo.Controllers;
 
@@ -14,8 +15,11 @@ public class CarrerasController : Controller
     private readonly ApplicationDbContext _db;
     public CarrerasController(ApplicationDbContext db) => _db = db;
 
-    public async Task<IActionResult> Index()
-        => View(await _db.Carreras.Include(c => c.Estudiantes).OrderBy(c => c.Codigo).ToListAsync());
+    public async Task<IActionResult> Index(int pagina = 1)
+    {
+        var query = _db.Carreras.Include(c => c.Estudiantes).OrderBy(c => c.Codigo);
+        return View(await PaginatedList<Carrera>.CreateAsync(query, pagina, 8));
+    }
 
     public IActionResult Create() => View(new Carrera());
 

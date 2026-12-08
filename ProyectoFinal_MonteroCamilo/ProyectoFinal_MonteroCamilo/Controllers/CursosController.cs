@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoFinal_MonteroCamilo.Data;
 using ProyectoFinal_MonteroCamilo.Models;
 using ProyectoFinal_MonteroCamilo.ViewModels;
+using ProyectoFinal_MonteroCamilo.Helpers;
 
 namespace ProyectoFinal_MonteroCamilo.Controllers;
 
@@ -14,13 +15,18 @@ public class CursosController : Controller
     private readonly ApplicationDbContext _db;
     public CursosController(ApplicationDbContext db) => _db = db;
 
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? q, int? creditos, int pagina = 1)
     {
         var query = _db.Cursos.Include(c => c.Prerrequisitos).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q))
             query = query.Where(c => c.Codigo.Contains(q) || c.Nombre.Contains(q));
+        if (creditos.HasValue)
+            query = query.Where(c => c.Creditos == creditos);
+
         ViewData["q"] = q;
-        return View(await query.OrderBy(c => c.Codigo).ToListAsync());
+        ViewData["creditos"] = creditos;
+        var lista = await PaginatedList<Curso>.CreateAsync(query.OrderBy(c => c.Codigo), pagina, 8);
+        return View(lista);
     }
 
     private async Task<List<SelectListItem>> Opciones(int excluirId) =>

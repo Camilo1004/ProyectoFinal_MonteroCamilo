@@ -28,6 +28,8 @@ public class MatriculaIndexViewModel
     public int? Cuatrimestre { get; set; }
     public int CreditosMatriculados { get; set; }
     public int MaxCreditos { get; set; }
+    public int? Creditos { get; set; }
+    public List<int> OpcionesCreditos { get; set; } = new();
 }
 
 public class OfertaDetalleViewModel
@@ -46,4 +48,5 @@ public class MisCursosViewModel
     public bool RetiroAbierto { get; set; }
     public List<Matricula> Matriculas { get; set; } = new();
     public int TotalCreditos { get; set; }
+    public int MaxCreditos { get; set; } = 18;
 }

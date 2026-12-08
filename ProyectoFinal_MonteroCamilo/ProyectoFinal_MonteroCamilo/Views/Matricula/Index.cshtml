@@ -20,11 +20,20 @@ else
             <span class="badge bg-secondary">Matrícula cerrada</span>
         }
     </p>
-    <p>Créditos matriculados: <strong id="creditos">@Model.CreditosMatriculados</strong> de @Model.MaxCreditos.</p>
+    @await Component.InvokeAsync("BarraCreditos", new { creditos = Model.CreditosMatriculados, maximo = Model.MaxCreditos })
 
     <form method="get" class="row g-2 mb-3">
         <div class="col-md-4"><input name="q" value="@Model.Q" class="form-control" placeholder="Buscar por nombre o código" /></div>
         <div class="col-md-3">
+            <div class="col-md-2">
+                <select name="creditos" class="form-select">
+                    <option value="">Todos los créditos</option>
+                    @foreach (var c in Model.OpcionesCreditos)
+                    {
+                        <option value="@c" selected="@(c == Model.Creditos)">@c créditos</option>
+                    }
+                </select>
+            </div>
             <select name="cuatrimestre" class="form-select">
                 <option value="">Todos los cuatrimestres</option>
                 @foreach (var c in Model.Cuatrimestres)

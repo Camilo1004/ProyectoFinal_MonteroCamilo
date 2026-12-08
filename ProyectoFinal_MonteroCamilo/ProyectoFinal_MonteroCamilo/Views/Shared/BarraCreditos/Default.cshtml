@@ -1,0 +1,17 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewComponents.BarraCreditosViewModel
+<div class="mb-3">
+    <div>Créditos matriculados: <strong id="creditos">@Model.Creditos</strong> de @Model.Maximo</div>
+    <div class="progress" role="progressbar" aria-label="Créditos matriculados">
+        <div id="barra-creditos" class="progress-bar @(Model.Porcentaje >= 100 ? "bg-danger" : Model.Porcentaje >= 80 ? "bg-warning" : "")" style="width: @Model.Porcentaje%"></div>
+    </div>
+</div>
+<script>
+    window.actualizarBarra = function (n) {
+        var max = @Model.Maximo;
+        var barra = document.getElementById('barra-creditos');
+        if (!barra || !max) return;
+        var p = Math.min(100, Math.round(n * 100 / max));
+        barra.style.width = p + '%';
+        barra.className = 'progress-bar' + (p >= 100 ? ' bg-danger' : p >= 80 ? ' bg-warning' : '');
+    };
+</script>

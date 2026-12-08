@@ -1,0 +1,20 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewComponents.PaginadorViewModel
+@if (Model.TotalPaginas > 1)
+{
+    <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Pagina <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@(Model.Url(Model.Pagina - 1))">Anterior</a>
+            </li>
+            @for (var i = Math.Max(1, Model.Pagina - 2); i <= Math.Min(Model.TotalPaginas, Model.Pagina + 2); i++)
+            {
+                <li class="page-item @(i == Model.Pagina ? "active" : "")">
+                    <a class="page-link" href="@(Model.Url(i))">@i</a>
+                </li>
+            }
+            <li class="page-item @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")">
+                <a class="page-link" href="@(Model.Url(Model.Pagina + 1))">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}
