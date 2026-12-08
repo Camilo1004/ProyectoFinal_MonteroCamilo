@@ -1,0 +1,38 @@
+﻿<script>
+    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+    function mostrar(ok, texto) {
+        const a = document.getElementById('alerta');
+        a.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
+        a.textContent = texto;
+    }
+
+    document.querySelectorAll('.btn-matricular').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+                const resp = await fetch('@Url.Action("Matricular", "Matricula")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ ofertaId: btn.dataset.oferta, __RequestVerificationToken: token })
+                });
+                const data = await resp.json();
+                mostrar(data.ok, data.mensaje);
+                if (data.ok) {
+                    const cupos = document.getElementById('cupos-' + btn.dataset.oferta);
+                    if (cupos) cupos.textContent = data.cupos;
+                    const cred = document.getElementById('creditos');
+                    if (cred) cred.textContent = data.creditos;
+                    btn.textContent = 'Matriculado';
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-success');
+                } else {
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                mostrar(false, 'No se pudo completar la solicitud. Intente de nuevo.');
+                btn.disabled = false;
+            }
+        });
+    });
+</script>

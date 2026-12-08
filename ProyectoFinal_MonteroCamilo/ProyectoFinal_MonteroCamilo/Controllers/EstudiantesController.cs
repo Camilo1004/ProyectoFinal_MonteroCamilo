@@ -84,4 +84,32 @@ public class EstudiantesController : Controller
         TempData["Mensaje"] = e.Activo ? "Cuenta activada." : "Cuenta desactivada.";
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Historial(int id)
+    {
+        var est = await _db.Estudiantes.Include(e => e.Carrera).FirstOrDefaultAsync(e => e.Id == id);
+        if (est == null) return NotFound();
+
+        var matriculas = await _db.Matriculas
+            .Include(m => m.OfertaCurso).ThenInclude(o => o!.Curso)
+            .Include(m => m.OfertaCurso).ThenInclude(o => o!.PeriodoMatricula)
+            .Where(m => m.EstudianteId == id)
+            .OrderByDescending(m => m.OfertaCurso!.PeriodoMatricula!.InicioMatricula)
+            .ToListAsync();
+
+        ViewData["Estudiante"] = est;
+        return View(matriculas);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleAprobada(int matriculaId)
+    {
+        var m = await _db.Matriculas.FindAsync(matriculaId);
+        if (m == null) return NotFound();
+
+        m.Aprobada = !m.Aprobada;
+        await _db.SaveChangesAsync();
+        TempData["Mensaje"] = m.Aprobada ? "Curso marcado como aprobado." : "Curso marcado como pendiente.";
+        return RedirectToAction(nameof(Historial), new { id = m.EstudianteId });
+    }
 }

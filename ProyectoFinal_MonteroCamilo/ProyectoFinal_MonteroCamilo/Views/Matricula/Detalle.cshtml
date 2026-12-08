@@ -1,0 +1,49 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewModels.OfertaDetalleViewModel
+@{
+    ViewData["Title"] = "Detalle del curso";
+    var o = Model.Oferta;
+}
+<h1>@o.Curso?.Codigo - @o.Curso?.Nombre</h1>
+@Html.AntiForgeryToken()
+<div id="alerta" role="alert"></div>
+
+<dl class="row">
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(o.Curso?.Descripcion) ? "-" : o.Curso!.Descripcion)</dd>
+    <dt class="col-sm-3">Créditos</dt>
+    <dd class="col-sm-9">@o.Curso?.Creditos</dd>
+    <dt class="col-sm-3">Cuatrimestre</dt>
+    <dd class="col-sm-9">@Model.Cuatrimestre</dd>
+    <dt class="col-sm-3">Prerrequisitos</dt>
+    <dd class="col-sm-9">@(o.Curso!.Prerrequisitos.Any() ? string.Join(", ", o.Curso.Prerrequisitos.Select(p => p.Codigo + " - " + p.Nombre)) : "Ninguno")</dd>
+    <dt class="col-sm-3">Docente</dt>
+    <dd class="col-sm-9">@o.Docente?.Nombre</dd>
+    <dt class="col-sm-3">Aula</dt>
+    <dd class="col-sm-9">@o.Aula</dd>
+    <dt class="col-sm-3">Horario</dt>
+    <dd class="col-sm-9">@o.Dia.Nombre() @o.HoraInicio.ToString("HH:mm") - @o.HoraFin.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Cupos disponibles</dt>
+    <dd class="col-sm-9" id="cupos-@o.Id">@Model.Cupos</dd>
+</dl>
+
+@if (Model.Matriculado)
+{
+    <button class="btn btn-success" disabled>Matriculado</button>
+}
+else if (!Model.MatriculaAbierta)
+{
+    <button class="btn btn-secondary" disabled>Matrícula cerrada</button>
+}
+else if (Model.Cupos <= 0)
+{
+    <button class="btn btn-secondary" disabled>Sin cupo</button>
+}
+else
+{
+    <button class="btn btn-primary btn-matricular" data-oferta="@o.Id">Matricular</button>
+}
+<a asp-action="Index" class="btn btn-link">Volver a cursos</a>
+
+@section Scripts {
+    <partial name="_MatriculaScripts" />
+}

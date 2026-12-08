@@ -407,6 +407,9 @@ namespace ProyectoFinal_MonteroCamilo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Aprobada")
+                        .HasColumnType("bit");
+
                     b.Property<int>("EstudianteId")
                         .HasColumnType("int");
 

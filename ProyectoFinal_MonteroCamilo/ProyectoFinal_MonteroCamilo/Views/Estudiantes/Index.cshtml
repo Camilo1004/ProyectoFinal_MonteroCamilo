@@ -20,6 +20,7 @@
                 <td>@e.Telefono</td>
                 <td>@(e.Activo ? "Activa" : "Desactivada")</td>
                 <td class="text-end">
+                    <a asp-action="Historial" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary">Historial</a>
                     <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Editar</a>
                     <form asp-action="ToggleActivo" asp-route-id="@e.Id" method="post" class="d-inline">
                         <button class="btn btn-sm @(e.Activo ? "btn-outline-danger" : "btn-outline-success")">@(e.Activo ? "Desactivar" : "Activar")</button>

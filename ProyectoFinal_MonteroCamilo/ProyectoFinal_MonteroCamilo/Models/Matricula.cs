@@ -8,4 +8,5 @@ public class Matricula
     public int OfertaCursoId { get; set; }
     public OfertaCurso? OfertaCurso { get; set; }
     public DateTime FechaMatricula { get; set; } = DateTime.Now;
+    public bool Aprobada { get; set; }
 }

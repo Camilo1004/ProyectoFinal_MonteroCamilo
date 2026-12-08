@@ -37,6 +37,8 @@
                         }
                         @if (User.IsInRole("Estudiante"))
                         {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Matricula" asp-action="Index">Matrícula</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Matricula" asp-action="MisCursos">Mis cursos</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="PlanEstudios" asp-action="Index">Plan de estudios</a></li>
                         }
                     </ul>

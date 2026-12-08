@@ -1,0 +1,92 @@
+﻿@model ProyectoFinal_MonteroCamilo.ViewModels.MisCursosViewModel
+@{
+    ViewData["Title"] = "Mis cursos";
+}
+<h1>Mis cursos matriculados</h1>
+@Html.AntiForgeryToken()
+<div id="alerta" role="alert"></div>
+
+@if (Model.Periodo == null)
+{
+    <div class="alert alert-info">No hay un periodo de matrícula vigente en este momento.</div>
+}
+else
+{
+    <p>
+        Periodo <strong>@Model.Periodo.Nombre</strong>. Retiro del
+        @Model.Periodo.InicioRetiro.ToString("dd/MM/yyyy") al @Model.Periodo.CierreRetiro.ToString("dd/MM/yyyy").
+        @if (!Model.RetiroAbierto)
+        {
+            <span class="badge bg-secondary">Retiro cerrado</span>
+        }
+    </p>
+    <p>Total de créditos matriculados: <strong id="creditos">@Model.TotalCreditos</strong></p>
+
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Código</th><th>Curso</th><th>Créd.</th><th>Docente</th><th>Horario</th><th>Aula</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var m in Model.Matriculas)
+            {
+                var o = m.OfertaCurso!;
+                <tr id="fila-@m.Id">
+                    <td>@o.Curso?.Codigo</td>
+                    <td>@o.Curso?.Nombre</td>
+                    <td>@o.Curso?.Creditos</td>
+                    <td>@o.Docente?.Nombre</td>
+                    <td>@o.Dia.Nombre() @o.HoraInicio.ToString("HH:mm") - @o.HoraFin.ToString("HH:mm")</td>
+                    <td>@o.Aula</td>
+                    <td class="text-end">
+                        @if (m.Aprobada)
+                        {
+                            <span class="badge bg-success">Aprobado</span>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-danger btn-retirar" data-matricula="@m.Id" disabled="@(!Model.RetiroAbierto)">Retirar</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p id="vacio" class="text-muted @(Model.Matriculas.Any() ? "d-none" : "")">Aún no tiene cursos matriculados en este periodo.</p>
+}
+
+@section Scripts {
+    <script>
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        function mostrar(ok, texto) {
+            const a = document.getElementById('alerta');
+            a.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
+            a.textContent = texto;
+        }
+
+        document.querySelectorAll('.btn-retirar').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (!confirm('¿Desea retirar este curso?')) return;
+                btn.disabled = true;
+                try {
+                    const resp = await fetch('@Url.Action("Retirar", "Matricula")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({ matriculaId: btn.dataset.matricula, __RequestVerificationToken: token })
+                    });
+                    const data = await resp.json();
+                    mostrar(data.ok, data.mensaje);
+                    if (data.ok) {
+                        document.getElementById('fila-' + btn.dataset.matricula).remove();
+                        document.getElementById('creditos').textContent = data.creditos;
+                        if (document.querySelectorAll('tbody tr').length === 0)
+                            document.getElementById('vacio').classList.remove('d-none');
+                    } else {
+                        btn.disabled = false;
+                    }
+                } catch (e) {
+                    mostrar(false, 'No se pudo completar la solicitud. Intente de nuevo.');
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+}
